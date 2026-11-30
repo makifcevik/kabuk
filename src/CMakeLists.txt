@@ -1,1 +1,1 @@
-add_executable(kabuk main.c)
+add_executable(kabuk kabuk.c main.c)
