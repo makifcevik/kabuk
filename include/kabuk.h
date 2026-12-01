@@ -1,5 +1,6 @@
 #define _POSIX_C_SOURCE 200809L
 #define KABUK_BUFFER_SIZE 1024
+#define KABUK_TOKEN_DELIMITER " \n\r\t"
 
 #include <stdio.h>
 
