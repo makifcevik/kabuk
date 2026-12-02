@@ -15,3 +15,9 @@ int kabuk_main_loop(kabuk_t*);
 static int kabuk_read_line(kabuk_t*);
 static int kabuk_parse_line(kabuk_t*);
 static int kabuk_execute(kabuk_t*);
+static int kabuk_launch_process(kabuk_t*);
+
+// Shell Built-in functions
+static int kabuk_help(char** args);
+static int kabuk_cd(char** args);
+static int kabuk_exit(char** args);
