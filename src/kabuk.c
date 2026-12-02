@@ -4,7 +4,6 @@
 #include <string.h>
 
 struct kabuk_t {
-    size_t buffer_size;  // May be realloccated, do not rely on it.
     size_t arg_count;
     size_t arg_capacity;
     FILE* input;
@@ -16,16 +15,15 @@ kabuk_t* kabuk_init(FILE* fp) {
     kabuk_t* kp = (kabuk_t*)malloc(sizeof(kabuk_t));
     if (!kp) return NULL;
     
-    kp->buffer_size = KABUK_BUFFER_SIZE;
     kp->arg_count = 0;
     kp->arg_capacity = KABUK_BUFFER_SIZE;
     kp->input = fp;
-    kp->buffer = (char*)malloc(sizeof(char) * kp->buffer_size);
+    kp->buffer = (char*)malloc(sizeof(char) * KABUK_BUFFER_SIZE);
     if (!kp->buffer) {
         free(kp);
         return NULL;
     }
-    kp->args = (char**)malloc(sizeof(char*) * kp->buffer_size);
+    kp->args = (char**)malloc(sizeof(char*) * KABUK_BUFFER_SIZE);
     if (!kp->args) {
         free(kp->buffer);
         free(kp);
@@ -49,9 +47,9 @@ int kabuk_main_loop(kabuk_t* kp) {
 }
 
 static int kabuk_read_line(kabuk_t* kp) {
-    // getline() reallocs the buffer when required
-    // Therefore, do not rely on "kp->buffer_size"
-    ssize_t n = getline(&(kp->buffer), &(kp->buffer_size), kp->input);
+    size_t buffer_size = KABUK_BUFFER_SIZE;
+    // Note: getline() function reallocates the buffer when required.
+    ssize_t n = getline(&(kp->buffer), &buffer_size, kp->input);
     // End of file error, or any error
     if (n < 0) {
         printf("Error occured reading input.");
@@ -70,8 +68,6 @@ static int kabuk_parse_line(kabuk_t* kp) {
     while (token != NULL) {
         // Handle capacity
         if (kp->arg_count >= kp->arg_capacity) {
-            // kp->buffer_size will be incorrect upon reallocation (see 'kabuk_read_line()' function).
-            // Use and modify kp->arg_capacity to manage the capacity of kp->args.
             kp->arg_capacity *= 2;
             kp->args = realloc(kp->args, sizeof(char*) * kp->arg_capacity);
             if (!kp->args) {
