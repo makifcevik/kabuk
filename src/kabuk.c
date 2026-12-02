@@ -55,6 +55,7 @@ int kabuk_main_loop(kabuk_t* kp) {
     printf("> ");
     kabuk_read_line(kp);
     kabuk_parse_line(kp);
+    kabuk_execute(kp);
     return EXIT_SUCCESS;
 }
 
@@ -95,5 +96,41 @@ static int kabuk_parse_line(kabuk_t* kp) {
         printf("[TOKEN: %zu]: %s\n", i, kp->args[i]);
     }
 
+    return EXIT_SUCCESS;
+}
+
+static int kabuk_execute(kabuk_t* kp) {
+    // Check if it is a shell builtin function
+    for (size_t i = 0; i < NUM_OF_BUILTINS; ++i) {
+        if (strcmp(kp->args[0], builtins[i].name) == 0) {
+            return builtins[i].fn(kp->args);
+        }
+    }
+    // TODO: Launch the required process
+    kabuk_launch_process(kp);
+    return EXIT_FAILURE;
+}
+
+static int kabuk_launch_process(kabuk_t* kp) {
+    // TODO: Implement body.
+    printf("kabuk_launch_process called.\n");
+    return EXIT_SUCCESS;
+}
+
+static int kabuk_help(char** args) {
+    // TODO: Implement body.
+    printf("help called.\n");
+    return EXIT_SUCCESS;
+}
+
+static int kabuk_cd(char** args) {
+    // TODO: Implement body.
+    printf("cd called.\n");
+    return EXIT_SUCCESS;
+}
+
+static int kabuk_exit(char** args) {
+    // TODO: Implement body.
+    printf("exit called.\n");
     return EXIT_SUCCESS;
 }
