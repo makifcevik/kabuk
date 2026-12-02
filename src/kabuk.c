@@ -11,6 +11,18 @@ struct kabuk_t {
     char** args;
 };
 
+struct builtin {
+    const char* name;
+    int (*fn) (char**);
+};
+
+static const struct builtin builtins[] = {
+    {"help", &kabuk_help},
+    {"cd", &kabuk_cd},
+    {"exit", &kabuk_exit}
+};
+#define NUM_OF_BUILTINS (sizeof(builtins) / sizeof(builtins[0]))
+
 kabuk_t* kabuk_init(FILE* fp) {
     kabuk_t* kp = (kabuk_t*)malloc(sizeof(kabuk_t));
     if (!kp) return NULL;
