@@ -3,6 +3,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include <unistd.h>
+
 struct kabuk_t {
     size_t arg_count;
     size_t arg_capacity;
@@ -124,8 +126,14 @@ static int kabuk_help(char** args) {
 }
 
 static int kabuk_cd(char** args) {
-    // TODO: Implement body.
-    printf("cd called.\n");
+    if (args[1] == NULL) {
+        fprintf(stderr, "[Kabuk Error]: Invalid argument. Kabuk expected an argument to 'cd'\n");
+        return EXIT_FAILURE;
+    }
+    if (chdir(args[1]) < 0) {
+        perror("[Kabuk Error]");
+        return EXIT_FAILURE;
+    }
     return EXIT_SUCCESS;
 }
 
