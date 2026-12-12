@@ -1,6 +1,7 @@
 #include "../include/kabuk.h"
 
 #include <stdlib.h>
+#include <stdbool.h>
 #include <string.h>
 
 #include <unistd.h>
@@ -11,6 +12,7 @@ struct kabuk_t {
     FILE* input;
     char* buffer;
     char** args;
+    bool should_exit;
 };
 
 struct builtin {
@@ -32,6 +34,8 @@ kabuk_t* kabuk_init(FILE* fp) {
     kp->arg_count = 0;
     kp->arg_capacity = KABUK_BUFFER_SIZE;
     kp->input = fp;
+    kp->should_exit = false;
+
     kp->buffer = (char*)malloc(sizeof(char) * KABUK_BUFFER_SIZE);
     if (!kp->buffer) {
         free(kp);
@@ -54,10 +58,12 @@ void kabuk_destroy(kabuk_t* kabuk) {
 }
 
 int kabuk_main_loop(kabuk_t* kp) {
+    while(!kp->should_exit) {
     printf("> ");
     kabuk_read_line(kp);
     kabuk_parse_line(kp);
     kabuk_execute(kp);
+    }
     return EXIT_SUCCESS;
 }
 
@@ -138,8 +144,7 @@ static int kabuk_cd(kabuk_t* kp) {
     return EXIT_SUCCESS;
 }
 
-static int kabuk_exit(char** args) {
-    // TODO: Implement body.
-    printf("exit called.\n");
+static int kabuk_exit(kabuk_t* kp) {
+    kp->should_exit = true;
     return EXIT_SUCCESS;
 }
