@@ -62,8 +62,14 @@ void kabuk_destroy(kabuk_t* kabuk) {
 int kabuk_main_loop(kabuk_t* kp) {
     while(!kp->should_exit) {
     printf("> ");
-    kabuk_read_line(kp);
-    kabuk_parse_line(kp);
+        fflush(stdout);
+
+        // Stop when a reading error occurs
+        if (kabuk_read_line(kp) == EXIT_FAILURE) break;
+
+        // Skip the execution if parsing fails
+        if (kabuk_parse_line(kp) == EXIT_FAILURE) continue;
+
     kabuk_execute(kp);
     }
     return EXIT_SUCCESS;
