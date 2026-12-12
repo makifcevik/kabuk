@@ -6,6 +6,9 @@
 
 #include <unistd.h>
 
+#include <sys/wait.h>
+#include <errno.h>
+
 struct kabuk_t {
     size_t arg_count;
     size_t arg_capacity;
@@ -61,7 +64,7 @@ void kabuk_destroy(kabuk_t* kabuk) {
 
 int kabuk_main_loop(kabuk_t* kp) {
     while(!kp->should_exit) {
-    printf("> ");
+        printf("> ");
         fflush(stdout);
 
         // Stop when a reading error occurs
@@ -70,7 +73,7 @@ int kabuk_main_loop(kabuk_t* kp) {
         // Skip the execution if parsing fails
         if (kabuk_parse_line(kp) == EXIT_FAILURE) continue;
 
-    kabuk_execute(kp);
+        kabuk_execute(kp);
     }
     return EXIT_SUCCESS;
 }
@@ -127,15 +130,49 @@ static int kabuk_execute(kabuk_t* kp) {
             return builtins[i].fn(kp);
         }
     }
-    // TODO: Launch the required process
-    kabuk_launch_process(kp);
-    return EXIT_FAILURE;
+    return kabuk_launch_process(kp);
 }
 
 static int kabuk_launch_process(kabuk_t* kp) {
-    // TODO: Implement body.
-    printf("kabuk_launch_process called.\n");
-    return EXIT_SUCCESS;
+    pid_t child = fork();
+
+    if (child < 0) {
+        perror("Error forking process");
+        return EXIT_FAILURE;
+    }
+
+    if (child == 0) {
+        // Child process
+        execvp(kp->args[0], kp->args);
+
+        // Only reaches here if exec fails:
+        perror("execvp");
+        _exit(EXIT_FAILURE);
+    }
+
+    // Parent process
+    int status;
+    pid_t r;
+
+    for(;;) {
+        r = waitpid(child, &status, 0);  // No WUNTRACTED: No job control *yet*
+
+        if (r == -1) {
+            // Retry on signal interrupt
+            if (errno == EINTR) continue;
+
+            perror("waitpid error");
+            return EXIT_FAILURE;
+        }
+
+        if (WIFEXITED(status)) {
+            return WEXITSTATUS(status);
+        }
+
+        if (WIFSIGNALED(status)) {
+            return WTERMSIG(status);
+        }
+    }
 }
 
 static int kabuk_help(kabuk_t* kp) {
