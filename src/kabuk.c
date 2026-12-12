@@ -76,7 +76,6 @@ int kabuk_main_loop(kabuk_t* kp) {
 }
 
 static int kabuk_read_line(kabuk_t* kp) {
-    size_t buffer_size = KABUK_BUFFER_SIZE;
     // Note: getline() function reallocates the buffer when required.
     ssize_t n = getline(&(kp->buffer), &(kp->buffer_size), kp->input);
     // End of file error, or any error
