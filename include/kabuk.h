@@ -18,6 +18,6 @@ static int kabuk_execute(kabuk_t*);
 static int kabuk_launch_process(kabuk_t*);
 
 // Shell Built-in functions
-static int kabuk_help(char** args);
-static int kabuk_cd(char** args);
-static int kabuk_exit(char** args);
+static int kabuk_help(kabuk_t*);
+static int kabuk_cd(kabuk_t*);
+static int kabuk_exit(kabuk_t*);

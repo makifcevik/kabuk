@@ -15,7 +15,7 @@ struct kabuk_t {
 
 struct builtin {
     const char* name;
-    int (*fn) (char**);
+    int (*fn) (kabuk_t*);
 };
 
 static const struct builtin builtins[] = {
@@ -119,18 +119,19 @@ static int kabuk_launch_process(kabuk_t* kp) {
     return EXIT_SUCCESS;
 }
 
-static int kabuk_help(char** args) {
+static int kabuk_help(kabuk_t* kp) {
     // TODO: Implement body.
+    (void) kp;
     printf("help called.\n");
     return EXIT_SUCCESS;
 }
 
-static int kabuk_cd(char** args) {
-    if (args[1] == NULL) {
+static int kabuk_cd(kabuk_t* kp) {
+    if (kp->args[1] == NULL) {
         fprintf(stderr, "[Kabuk Error]: Invalid argument. Kabuk expected an argument to 'cd'\n");
         return EXIT_FAILURE;
     }
-    if (chdir(args[1]) < 0) {
+    if (chdir(kp->args[1]) < 0) {
         perror("[Kabuk Error]");
         return EXIT_FAILURE;
     }
