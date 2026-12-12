@@ -100,7 +100,8 @@ static int kabuk_parse_line(kabuk_t* kp) {
     
     while (token != NULL) {
         // Handle capacity
-        if (kp->arg_count >= kp->arg_capacity) {
+        // arg_count + 1 to reserve a slot for the trailing NULL
+        if (kp->arg_count + 1 >= kp->arg_capacity) {
             kp->arg_capacity *= 2;
             kp->args = realloc(kp->args, sizeof(char*) * kp->arg_capacity);
             if (!kp->args) {
@@ -111,10 +112,8 @@ static int kabuk_parse_line(kabuk_t* kp) {
         kp->args[kp->arg_count++] = token;
         token = strtok_r(NULL, KABUK_TOKEN_DELIMITER, &save_location);
     }
-
-    for (size_t i = 0; i < kp->arg_count; ++i) {
-        printf("[TOKEN: %zu]: %s\n", i, kp->args[i]);
-    }
+    // End it with NULL -> it is what execvp() expects in kabuk_launch_process()
+    kp->args[kp->arg_count] = NULL;
 
     return EXIT_SUCCESS;
 }
