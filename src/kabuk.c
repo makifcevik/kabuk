@@ -81,10 +81,14 @@ static int kabuk_read_line(kabuk_t* kp) {
     ssize_t n = getline(&(kp->buffer), &(kp->buffer_size), kp->input);
     // End of file error, or any error
     if (n < 0) {
-        printf("Error occured reading input.");
+        if (feof(kp->input)) {
+            printf("\n");
+            return EXIT_FAILURE;
+        }
+        perror("getline");
         return EXIT_FAILURE;
     }
-    return 1;
+    return EXIT_SUCCESS;
 }
 
 static int kabuk_parse_line(kabuk_t* kp) {
