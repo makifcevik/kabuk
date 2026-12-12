@@ -9,6 +9,7 @@
 struct kabuk_t {
     size_t arg_count;
     size_t arg_capacity;
+    size_t buffer_size;
     FILE* input;
     char* buffer;
     char** args;
@@ -33,6 +34,7 @@ kabuk_t* kabuk_init(FILE* fp) {
     
     kp->arg_count = 0;
     kp->arg_capacity = KABUK_BUFFER_SIZE;
+    kp->buffer_size = KABUK_BUFFER_SIZE;
     kp->input = fp;
     kp->should_exit = false;
 
@@ -70,7 +72,7 @@ int kabuk_main_loop(kabuk_t* kp) {
 static int kabuk_read_line(kabuk_t* kp) {
     size_t buffer_size = KABUK_BUFFER_SIZE;
     // Note: getline() function reallocates the buffer when required.
-    ssize_t n = getline(&(kp->buffer), &buffer_size, kp->input);
+    ssize_t n = getline(&(kp->buffer), &(kp->buffer_size), kp->input);
     // End of file error, or any error
     if (n < 0) {
         printf("Error occured reading input.");
