@@ -116,10 +116,13 @@ static int kabuk_parse_line(kabuk_t* kp) {
 }
 
 static int kabuk_execute(kabuk_t* kp) {
+    if (kp->arg_count == 0) {
+        return EXIT_SUCCESS;  // Empty line -> No operation
+    }
     // Check if it is a shell builtin function
     for (size_t i = 0; i < NUM_OF_BUILTINS; ++i) {
         if (strcmp(kp->args[0], builtins[i].name) == 0) {
-            return builtins[i].fn(kp->args);
+            return builtins[i].fn(kp);
         }
     }
     // TODO: Launch the required process
